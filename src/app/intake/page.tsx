@@ -919,7 +919,7 @@ function IntakeInspectorForm({
                             className="btn-nowrap mt-2 inline-flex items-center gap-1 rounded border border-[#DDD6FE] bg-white px-2 py-1 text-[11px] font-medium text-[#5B21B6] hover:bg-[#EDE9FE]"
                           >
                             <Quote className="h-3 w-3" aria-hidden="true" />
-                            Highlight Quote in DPA
+                            Highlight Quote in DPA<span className="sr-only"> for {ctrl.label}</span>
                           </button>
                         )}
                       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RotateCcw, X } from "lucide-react";
 import {
   DEFAULT_AI_SETTINGS,
@@ -32,6 +32,16 @@ export function SettingsModal({
   const [aiSettings, setAiSettings] = useState<StoredAiSettings>(() =>
     loadAiSettings()
   );
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+    return () => {
+      prevFocused?.focus?.();
+    };
+  }, [isOpen]);
 
   useEscapeClose(isOpen, onClose);
 
@@ -94,6 +104,7 @@ export function SettingsModal({
               Workspace Identifier
             </label>
             <input
+              ref={inputRef}
               id="settings-workspace-id"
               type="text"
               value={wsInput}

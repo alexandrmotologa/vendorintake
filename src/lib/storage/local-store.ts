@@ -88,6 +88,11 @@ export function resetLocalState(): VendorIntakeAppState {
   return seeded;
 }
 
+function createRecordId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 7);
+  return `${prefix}-${Date.now().toString(36)}-${rand}`;
+}
+
 function recomputeWorkspaceMetrics(
   intakes: VendorIntakeRecord[],
   auditLog: AuditEvent[]
@@ -97,7 +102,10 @@ function recomputeWorkspaceMetrics(
     0
   );
   const estimatedSavingsUsd = intakes.reduce(
-    (sum, item) => sum + (item.overlapAlert?.estimatedAnnualSavingsUsd ?? 0),
+    (sum, item) =>
+      item.status === "APPROVED"
+        ? sum
+        : sum + (item.overlapAlert?.estimatedAnnualSavingsUsd ?? 0),
     0
   );
   return {
@@ -112,9 +120,7 @@ export function applySubmitIntake(
   payload: SubmitIntakePayload
 ): { nextState: VendorIntakeAppState; createdIntake: VendorIntakeRecord } {
   const now = new Date().toISOString();
-  const id = `intake-${Date.now().toString(36)}-${Math.random()
-    .toString(36)
-    .slice(2, 6)}`;
+  const id = createRecordId("intake");
 
   const { controls, unverifiedQuoteCount } = verifyControlVerdicts(
     payload.documentText,
@@ -185,7 +191,7 @@ export function applySubmitIntake(
   const newOutbox: OutboxMessage[] = [];
   if (risk.autoBlocked || risk.finalRiskScore >= state.policy.highRiskThreshold) {
     newOutbox.push({
-      id: `out-${Date.now().toString(36)}-sec`,
+      id: createRecordId("out-sec"),
       timestamp: now,
       channel: "slack",
       recipient: "#sec-procurement",
@@ -204,7 +210,7 @@ export function applySubmitIntake(
 
   if (overlapAlert) {
     newOutbox.push({
-      id: `out-${Date.now().toString(36)}-ovl`,
+      id: createRecordId("out-ovl"),
       timestamp: now,
       channel: "email",
       recipient: `${createdIntake.requesterName.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@company.internal`,
@@ -221,7 +227,7 @@ export function applySubmitIntake(
   }
 
   const auditEvent: AuditEvent = {
-    id: `aud-${Date.now().toString(36)}`,
+    id: createRecordId("aud"),
     timestamp: now,
     actor: "autopilot",
     actorName: "8-Gate Compliance Verifier",
@@ -307,7 +313,7 @@ export function applyDecideGate(
         : "Budget Gate";
 
   const auditEvent: AuditEvent = {
-    id: `aud-${Date.now().toString(36)}`,
+    id: createRecordId("aud"),
     timestamp: now,
     actor: params.lane,
     actorName: nextGates[params.lane].reviewerName ?? laneLabel,
@@ -319,7 +325,7 @@ export function applyDecideGate(
   const extraOutbox: OutboxMessage[] = [];
   if (nextStatus === "APPROVED" || nextStatus === "REJECTED") {
     extraOutbox.push({
-      id: `out-${Date.now().toString(36)}-gate`,
+      id: createRecordId("out-gate"),
       timestamp: now,
       channel: "slack",
       recipient: "#sec-procurement",
@@ -358,10 +364,13 @@ export function applyAddCatalogTool(
   state: VendorIntakeAppState,
   toolInput: Omit<ApprovedTool, "id">
 ): VendorIntakeAppState {
+  if (toolInput.activeSeats > toolInput.licensedSeats) {
+    throw new Error("Active seats cannot exceed licensed seats.");
+  }
   const now = new Date().toISOString();
   const newTool: ApprovedTool = {
     ...toolInput,
-    id: `cat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+    id: createRecordId("cat"),
   };
   const nextCatalog = [newTool, ...state.catalog];
 
@@ -381,7 +390,7 @@ export function applyAddCatalogTool(
   }));
 
   const auditEvent: AuditEvent = {
-    id: `aud-${Date.now().toString(36)}`,
+    id: createRecordId("aud"),
     timestamp: now,
     actor: "procurement",
     actorName: "Catalog Administrator",
@@ -426,7 +435,7 @@ export function applyRemoveCatalogTool(
   }));
 
   const auditEvent: AuditEvent = {
-    id: `aud-${Date.now().toString(36)}`,
+    id: createRecordId("aud"),
     timestamp: now,
     actor: "procurement",
     actorName: "Catalog Administrator",
@@ -494,7 +503,7 @@ export function applyUpdatePolicy(
   });
 
   const auditEvent: AuditEvent = {
-    id: `aud-${Date.now().toString(36)}`,
+    id: createRecordId("aud"),
     timestamp: now,
     actor: "infosec",
     actorName: "Governance Policy Admin",
@@ -525,7 +534,7 @@ export function applyUpdateOutboxStatus(
   );
 
   const auditEvent: AuditEvent = {
-    id: `aud-${Date.now().toString(36)}`,
+    id: createRecordId("aud"),
     timestamp: now,
     actor: "procurement",
     actorName: "Outbox Dispatcher",

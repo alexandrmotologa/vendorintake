@@ -502,6 +502,14 @@ export function createSeedState(): VendorIntakeAppState {
     },
   ];
 
+  const estimatedSavingsUsd = intakes.reduce(
+    (sum, item) =>
+      item.status === "APPROVED"
+        ? sum
+        : sum + (item.overlapAlert?.estimatedAnnualSavingsUsd ?? 0),
+    0
+  );
+
   return {
     version: 1,
     catalog: SEED_CATALOG,
@@ -512,7 +520,7 @@ export function createSeedState(): VendorIntakeAppState {
     metrics: {
       reviewsProcessed: intakes.length,
       minutesSavedTotal: 195,
-      estimatedSavingsUsd: notepulse.overlapAlert?.estimatedAnnualSavingsUsd ?? 14400,
+      estimatedSavingsUsd,
     },
   };
 }

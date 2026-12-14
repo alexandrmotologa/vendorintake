@@ -20,6 +20,7 @@ export default function CatalogAndRulesPage() {
     addCatalogTool,
     removeCatalogTool,
     updatePolicy,
+    pushToast,
     isMutating,
   } = useVendorStore();
 
@@ -46,6 +47,16 @@ export default function CatalogAndRulesPage() {
   async function handleAddTool(e: React.FormEvent) {
     e.preventDefault();
     if (!toolName.trim() || !vendorName.trim() || !vendorDomain.trim()) return;
+    const licensed = Math.max(1, Number(licensedSeats) || 10);
+    const active = Math.max(0, Number(activeSeats) || 0);
+    if (active > licensed) {
+      pushToast({
+        tone: "error",
+        title: "Invalid seat count",
+        detail: "Active seats cannot exceed licensed seats.",
+      });
+      return;
+    }
     const tags = tagsInput
       .split(",")
       .map((t) => t.trim())
@@ -56,8 +67,8 @@ export default function CatalogAndRulesPage() {
       vendorDomain: vendorDomain.trim(),
       category,
       capabilityTags: tags.length > 0 ? tags : ["general"],
-      licensedSeats: Math.max(1, Number(licensedSeats) || 10),
-      activeSeats: Math.max(0, Number(activeSeats) || 0),
+      licensedSeats: licensed,
+      activeSeats: active,
       annualCostUsd: Math.max(0, Number(annualCostUsd) || 0),
       ownerTeam: ownerTeam.trim() || "IT",
       approvedUntil: approvedUntil || "2027-12-31",
@@ -301,6 +312,7 @@ export default function CatalogAndRulesPage() {
                   id="cat-active"
                   type="number"
                   min={0}
+                  max={Number(licensedSeats) || 50000}
                   value={activeSeats}
                   onChange={(e) => setActiveSeats(e.target.value)}
                   className="font-mono-tabular mt-1 w-full rounded-lg border border-[#D1D5DB] px-2.5 py-1.5 text-xs text-[#18181B]"

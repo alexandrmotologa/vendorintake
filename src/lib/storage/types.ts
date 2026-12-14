@@ -120,7 +120,7 @@ export const GateSetSchema = z.object({
 });
 export type GateSet = z.infer<typeof GateSetSchema>;
 
-export const ApprovedToolSchema = z.object({
+export const ApprovedToolBaseSchema = z.object({
   id: z.string().min(1).max(64),
   toolName: z.string().min(1).max(120),
   vendorName: z.string().min(1).max(120),
@@ -134,29 +134,46 @@ export const ApprovedToolSchema = z.object({
   approvedUntil: z.string().min(4).max(32),
   notes: z.string().max(600).default(""),
 });
+
+export const ApprovedToolSchema = ApprovedToolBaseSchema.refine(
+  (tool) => tool.activeSeats <= tool.licensedSeats,
+  {
+    message: "Active seats cannot exceed licensed seats.",
+    path: ["activeSeats"],
+  }
+);
 export type ApprovedTool = z.infer<typeof ApprovedToolSchema>;
 
-export const GovernancePolicySchema = z.object({
-  controlWeights: z.object({
-    no_llm_training: z.number().int().min(1).max(50),
-    eea_data_residency: z.number().int().min(1).max(50),
-    soc2_or_iso27001: z.number().int().min(1).max(50),
-    breach_sla_72h: z.number().int().min(1).max(50),
-    subprocessor_notice_30d: z.number().int().min(1).max(50),
-    encryption_at_rest_transit: z.number().int().min(1).max(50),
-    retention_deletion_guarantee: z.number().int().min(1).max(50),
-    sso_saml_without_paywall: z.number().int().min(1).max(50),
-  }),
-  sensitivityMultipliers: z.object({
-    PUBLIC: z.number().min(0.5).max(2),
-    INTERNAL: z.number().min(0.5).max(2),
-    PII_HR: z.number().min(0.5).max(2.5),
-    RESTRICTED: z.number().min(0.5).max(3),
-  }),
-  overlapThreshold: z.number().min(0.1).max(1),
-  hardBlockOnMissingCritical: z.boolean(),
-  highRiskThreshold: z.number().int().min(20).max(95),
-});
+export const GovernancePolicySchema = z
+  .object({
+    controlWeights: z.object({
+      no_llm_training: z.number().int().min(1).max(50),
+      eea_data_residency: z.number().int().min(1).max(50),
+      soc2_or_iso27001: z.number().int().min(1).max(50),
+      breach_sla_72h: z.number().int().min(1).max(50),
+      subprocessor_notice_30d: z.number().int().min(1).max(50),
+      encryption_at_rest_transit: z.number().int().min(1).max(50),
+      retention_deletion_guarantee: z.number().int().min(1).max(50),
+      sso_saml_without_paywall: z.number().int().min(1).max(50),
+    }),
+    sensitivityMultipliers: z.object({
+      PUBLIC: z.number().min(0.5).max(2),
+      INTERNAL: z.number().min(0.5).max(2),
+      PII_HR: z.number().min(0.5).max(2.5),
+      RESTRICTED: z.number().min(0.5).max(3),
+    }),
+    overlapThreshold: z.number().min(0.1).max(1),
+    hardBlockOnMissingCritical: z.boolean(),
+    highRiskThreshold: z.number().int().min(20).max(95),
+  })
+  .refine(
+    (policy) =>
+      Object.values(policy.controlWeights).reduce((sum, w) => sum + w, 0) > 0,
+    {
+      message: "Total control weights must be greater than zero.",
+      path: ["controlWeights"],
+    }
+  );
 export type GovernancePolicy = z.infer<typeof GovernancePolicySchema>;
 
 export const VendorIntakeRecordSchema = z.object({

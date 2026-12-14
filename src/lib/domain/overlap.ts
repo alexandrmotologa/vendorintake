@@ -93,7 +93,7 @@ export function detectShadowAiOverlap(
       const estimatedAnnualSavingsUsd =
         unusedSeatsAvailable > 0
           ? Math.round(input.annualCostUsd * seatCoverageRatio)
-          : Math.round(input.annualCostUsd * 0.25);
+          : 0;
 
       const reasonParts: string[] = [];
       if (domainExact) {
@@ -114,7 +114,7 @@ export function detectShadowAiOverlap(
         );
       } else {
         reasonParts.push(
-          `Consolidating onto ${tool.toolName} avoids duplicate vendor onboarding.`
+          `0 spare seats available on ${tool.toolName}; consolidate at renewal to avoid duplicate vendor overhead.`
         );
       }
 

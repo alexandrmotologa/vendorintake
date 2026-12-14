@@ -319,6 +319,33 @@ function fromOutboxRow(row: OutboxRow): OutboxMessage {
   };
 }
 
+async function syncCollectionTable<T extends { id: string }>(
+  tableName: string,
+  workspaceId: string,
+  rows: T[]
+): Promise<void> {
+  if (rows.length > 0) {
+    await sbFetch(`${tableName}?on_conflict=workspace_id,id`, {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify(rows),
+    });
+
+    const keepFilter = rows
+      .map((r) => `"${r.id.replace(/"/g, "")}"`)
+      .join(",");
+    await sbFetch(
+      `${tableName}?workspace_id=eq.${encodeURIComponent(workspaceId)}&id=not.in.(${encodeURIComponent(keepFilter)})`,
+      { method: "DELETE" }
+    );
+  } else {
+    await sbFetch(
+      `${tableName}?workspace_id=eq.${encodeURIComponent(workspaceId)}`,
+      { method: "DELETE" }
+    );
+  }
+}
+
 async function replaceWorkspaceData(
   workspaceId: string,
   state: VendorIntakeAppState
@@ -336,55 +363,27 @@ async function replaceWorkspaceData(
   });
 
   await Promise.all([
-    sbFetch(`vendorintake_catalog?workspace_id=eq.${encodeURIComponent(workspaceId)}`, {
-      method: "DELETE",
-    }),
-    sbFetch(`vendorintake_intakes?workspace_id=eq.${encodeURIComponent(workspaceId)}`, {
-      method: "DELETE",
-    }),
-    sbFetch(`vendorintake_audit_log?workspace_id=eq.${encodeURIComponent(workspaceId)}`, {
-      method: "DELETE",
-    }),
-    sbFetch(`vendorintake_outbox?workspace_id=eq.${encodeURIComponent(workspaceId)}`, {
-      method: "DELETE",
-    }),
+    syncCollectionTable(
+      "vendorintake_catalog",
+      workspaceId,
+      state.catalog.map((t, idx) => toCatalogRow(workspaceId, t, idx))
+    ),
+    syncCollectionTable(
+      "vendorintake_intakes",
+      workspaceId,
+      state.intakes.map((i) => toIntakeRow(workspaceId, i))
+    ),
+    syncCollectionTable(
+      "vendorintake_audit_log",
+      workspaceId,
+      state.auditLog.map((a) => toAuditRow(workspaceId, a))
+    ),
+    syncCollectionTable(
+      "vendorintake_outbox",
+      workspaceId,
+      state.outbox.map((m) => toOutboxRow(workspaceId, m))
+    ),
   ]);
-
-  if (state.catalog.length > 0) {
-    await sbFetch("vendorintake_catalog", {
-      method: "POST",
-      body: JSON.stringify(
-        state.catalog.map((t, idx) => toCatalogRow(workspaceId, t, idx))
-      ),
-    });
-  }
-
-  if (state.intakes.length > 0) {
-    await sbFetch("vendorintake_intakes", {
-      method: "POST",
-      body: JSON.stringify(
-        state.intakes.map((i) => toIntakeRow(workspaceId, i))
-      ),
-    });
-  }
-
-  if (state.auditLog.length > 0) {
-    await sbFetch("vendorintake_audit_log", {
-      method: "POST",
-      body: JSON.stringify(
-        state.auditLog.map((a) => toAuditRow(workspaceId, a))
-      ),
-    });
-  }
-
-  if (state.outbox.length > 0) {
-    await sbFetch("vendorintake_outbox", {
-      method: "POST",
-      body: JSON.stringify(
-        state.outbox.map((m) => toOutboxRow(workspaceId, m))
-      ),
-    });
-  }
 }
 
 export async function loadWorkspaceFromSupabase(

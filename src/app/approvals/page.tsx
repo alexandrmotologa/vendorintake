@@ -323,6 +323,14 @@ function ApprovalsContent() {
                 score={selected.finalRiskScore}
                 tier={selected.riskTier}
               />
+              <span className="font-mono-tabular rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-0.5 text-xs font-medium text-[#374151]">
+                {[
+                  selected.gates.infosec.status,
+                  selected.gates.legal.status,
+                  selected.gates.budget.status,
+                ].filter((s) => s === "APPROVED").length}
+                /3 gates approved
+              </span>
             </div>
             <p className="text-xs text-[#4B5563]">
               {selected.vendorName} ({selected.vendorDomain}) &middot;{" "}
@@ -472,21 +480,23 @@ function ApprovalsContent() {
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                disabled={selected.status === "REJECTED"}
                 onClick={() =>
                   downloadTextFile(
                     `${passportCode}.txt`,
                     buildApprovedVendorPassportText(selected)
                   )
                 }
-                className="btn-nowrap inline-flex items-center gap-1 rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
+                className="btn-nowrap inline-flex items-center gap-1 rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Download
               </button>
               <button
                 type="button"
+                disabled={selected.status === "REJECTED"}
                 onClick={() => window.print()}
-                className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#27272A]"
+                className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                 Print A4 Passport
@@ -497,10 +507,20 @@ function ApprovalsContent() {
           <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E5E7EB] pb-4">
               <div>
-                <p className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-[#5B21B6]">
-                  {selected.status === "APPROVED"
-                    ? "APPROVED VENDOR GOVERNANCE PASSPORT"
-                    : "PROVISIONAL GOVERNANCE PASSPORT PREVIEW"}
+                <p
+                  className={`font-mono-tabular text-[11px] font-semibold uppercase tracking-wide ${
+                    selected.status === "REJECTED"
+                      ? "text-[#991B1B]"
+                      : selected.status === "APPROVED"
+                        ? "text-[#065F46]"
+                        : "text-[#5B21B6]"
+                  }`}
+                >
+                  {selected.status === "REJECTED"
+                    ? "VENDOR REJECTED - PASSPORT DENIED"
+                    : selected.status === "APPROVED"
+                      ? "APPROVED VENDOR GOVERNANCE PASSPORT"
+                      : "PROVISIONAL GOVERNANCE PASSPORT PREVIEW"}
                 </p>
                 <h3 className="mt-1 text-lg font-bold text-[#18181B]">
                   {selected.toolName}

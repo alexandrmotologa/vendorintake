@@ -71,7 +71,10 @@ export default function StageGateBoardPage() {
     const overlapCount = state.intakes.filter((i) => i.overlapAlert !== null)
       .length;
     const annualSavings = state.intakes.reduce(
-      (sum, i) => sum + (i.overlapAlert?.estimatedAnnualSavingsUsd ?? 0),
+      (sum, i) =>
+        i.status === "APPROVED"
+          ? sum
+          : sum + (i.overlapAlert?.estimatedAnnualSavingsUsd ?? 0),
       0
     );
     return {
@@ -209,7 +212,7 @@ export default function StageGateBoardPage() {
             ${isHydrated ? kpis.annualSavings.toLocaleString("en-US") : "--"}
           </p>
           <p className="mt-1 text-xs text-[#4B5563]">
-            Avoidable duplicate spend identified
+            Avoidable duplicate spend (non-approved intakes)
           </p>
         </div>
       </section>

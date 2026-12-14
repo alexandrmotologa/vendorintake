@@ -37,6 +37,7 @@ const CLAUSE_RULES: ClauseRule[] = [
     controlId: "eea_data_residency",
     positive: [
       /\b(?:hosted|stored|processed)\s+(?:exclusively|solely|primarily)?\s*(?:within|in)\s+(?:the\s+)?(?:eu\/eea|eea|european\s+economic\s+area|frankfurt|dublin|ireland|germany)\b/i,
+      /\b(?:does\s+not|will\s+not|never)\s+(?:transfer|store|process)\s+(?:customer|personal)?\s*data\s+outside\s+(?:the\s+)?(?:eu\/eea|eea|european\s+economic\s+area)\b/i,
       /\beu\s+data\s+boundary\b/i,
       /\bstandard\s+contractual\s+clauses\b.*\b(?:2021\/914|eea|eu)\b/i,
     ],
@@ -160,7 +161,7 @@ const CLAUSE_RULES: ClauseRule[] = [
 
 function splitIntoCandidateClauses(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+|\r?\n+/)
+    .split(/\r?\n+|(?<!\b(?:U\.S|Inc|Ltd|B\.V|GmbH|e\.g|i\.e|Art|Sec|No|v\d+))(?<=[.!?])\s+(?=[A-Z0-9])/i)
     .map((segment) => segment.trim())
     .filter((segment) => segment.length >= 12);
 }
@@ -204,6 +205,20 @@ export function analyzeDpaDeterministic(documentText: string): {
         quote: posQuote,
         rationale: rule.metRationale,
       };
+    }
+
+    if (rule.controlId === "encryption_at_rest_transit") {
+      const aesClause = findMatchingSentence(sentences, [/\baes[- ]?256\b/i]);
+      const tlsClause = findMatchingSentence(sentences, [/\btls\s*1\.[23]\b/i]);
+      if (aesClause && tlsClause) {
+        return {
+          controlId: rule.controlId,
+          status: "met" as ControlStatus,
+          quote: aesClause,
+          rationale:
+            "Specifies AES-256 encryption at rest and TLS 1.2+ in transit across separate policy clauses.",
+        };
+      }
     }
 
     const ambQuote = findMatchingSentence(sentences, rule.ambiguous);

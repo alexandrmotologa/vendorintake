@@ -162,6 +162,35 @@ function IntakeInspectorForm({
   const [submittedIntakeId, setSubmittedIntakeId] = useState<string | null>(
     null
   );
+  const [hasFreshAudit, setHasFreshAudit] = useState(false);
+  const [auditedSignature, setAuditedSignature] = useState<string>(() =>
+    existingRecord
+      ? JSON.stringify([
+          existingRecord.toolName,
+          existingRecord.vendorDomain,
+          existingRecord.category,
+          existingRecord.capabilityTags.join(", "),
+          String(existingRecord.annualCostUsd),
+          String(existingRecord.requestedSeats),
+          existingRecord.sensitivityTier,
+          existingRecord.documentText,
+        ])
+      : ""
+  );
+
+  const currentSignature = JSON.stringify([
+    toolName.trim(),
+    vendorDomain.trim(),
+    category,
+    tagsText.trim(),
+    annualCostUsd,
+    requestedSeats,
+    sensitivityTier,
+    documentText,
+  ]);
+  const isDirtyAfterAudit = Boolean(
+    analysis && auditedSignature && currentSignature !== auditedSignature
+  );
 
   const highlightRef = useRef<HTMLElement | null>(null);
 
@@ -194,6 +223,8 @@ function IntakeInspectorForm({
     setAnalysis(null);
     setActiveQuote(null);
     setSubmittedIntakeId(null);
+    setHasFreshAudit(false);
+    setAuditedSignature("");
   }
 
   function clearIntakeForm() {
@@ -214,6 +245,8 @@ function IntakeInspectorForm({
     setAnalysis(null);
     setActiveQuote(null);
     setSubmittedIntakeId(null);
+    setHasFreshAudit(false);
+    setAuditedSignature("");
   }
 
   async function handleAnalyzeDpa(e: React.FormEvent) {
@@ -305,6 +338,19 @@ function IntakeInspectorForm({
       setAnalysis(resultView);
       setDocumentName(resultView.documentName);
       setDocumentText(resultView.extractedText);
+      setHasFreshAudit(true);
+      setAuditedSignature(
+        JSON.stringify([
+          toolName.trim(),
+          vendorDomain.trim(),
+          category,
+          tagsText.trim(),
+          annualCostUsd,
+          requestedSeats,
+          sensitivityTier,
+          resultView.extractedText,
+        ])
+      );
       const firstQuote = resultView.controls.find(
         (c) => c.quote && c.quoteVerified
       );
@@ -746,21 +792,21 @@ function IntakeInspectorForm({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {!existingRecord && !submittedIntakeId && (
+                    {(!existingRecord || hasFreshAudit) && !submittedIntakeId && (
                       <button
                         type="button"
-                        disabled={isMutating}
+                        disabled={isMutating || isDirtyAfterAudit}
                         onClick={handleSubmitToGates}
-                        className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A]"
+                        className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Submit to Stage Gates
+                        {existingRecord ? "Submit Revised Intake" : "Submit to Stage Gates"}
                       </button>
                     )}
 
                     {(existingRecord || submittedIntakeId) && (
                       <Link
-                        href={`/approvals?id=${encodeURIComponent(existingRecord?.id ?? submittedIntakeId ?? "")}`}
+                        href={`/approvals?id=${encodeURIComponent(submittedIntakeId ?? existingRecord?.id ?? "")}`}
                         className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-[#5B21B6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4C1D95]"
                       >
                         Open Parallel Sign-Off
@@ -769,6 +815,12 @@ function IntakeInspectorForm({
                     )}
                   </div>
                 </div>
+
+                {isDirtyAfterAudit && (
+                  <div className="mt-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                    Inputs or policy text changed since the last audit. Re-run the 8-gate audit before submitting.
+                  </div>
+                )}
 
                 {analysis.risk.autoBlocked && (
                   <div

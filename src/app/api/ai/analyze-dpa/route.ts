@@ -41,7 +41,7 @@ const AnalyzeJsonRequestSchema = z.object({
   documentText: z.string().min(10).max(60_000),
   workspaceId: z.string().max(32).optional(),
   policy: GovernancePolicySchema.optional(),
-  catalog: z.array(ApprovedToolSchema).optional(),
+  catalog: z.array(ApprovedToolSchema).max(100).optional(),
 });
 
 async function extractDocumentTextFromBuffer(
@@ -137,11 +137,20 @@ export async function POST(req: NextRequest) {
 
       const metaRaw = formData.get("metadata");
       if (typeof metaRaw === "string" && metaRaw.trim()) {
+        let parsedMetaJson: unknown;
+        try {
+          parsedMetaJson = JSON.parse(metaRaw);
+        } catch {
+          return NextResponse.json(
+            { error: "Invalid JSON in metadata field." },
+            { status: 400 }
+          );
+        }
         const metaParsed = AnalyzeJsonRequestSchema.omit({
           documentText: true,
         })
           .partial()
-          .safeParse(JSON.parse(metaRaw));
+          .safeParse(parsedMetaJson);
         if (metaParsed.success) {
           toolName = metaParsed.data.toolName ?? toolName;
           vendorName = metaParsed.data.vendorName ?? vendorName;

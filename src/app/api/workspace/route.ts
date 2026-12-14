@@ -7,7 +7,7 @@ import {
   sanitizeWorkspaceId,
 } from "@/lib/storage/supabase-server";
 import {
-  ApprovedToolSchema,
+  ApprovedToolBaseSchema,
   GovernancePolicySchema,
   OutboxMessageSchema,
   SubmitIntakePayloadSchema,
@@ -28,7 +28,13 @@ const WorkspaceMutationSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("add_catalog_tool"),
-    tool: ApprovedToolSchema.omit({ id: true }),
+    tool: ApprovedToolBaseSchema.omit({ id: true }).refine(
+      (t) => t.activeSeats <= t.licensedSeats,
+      {
+        message: "Active seats cannot exceed licensed seats.",
+        path: ["activeSeats"],
+      }
+    ),
   }),
   z.object({
     type: z.literal("remove_catalog_tool"),

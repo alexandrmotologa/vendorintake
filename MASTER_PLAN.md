@@ -2,7 +2,7 @@
 
 > Pre-purchase AI and SaaS procurement security, GDPR DPA clause auditor, Shadow-AI overlap detector, and parallel multi-stakeholder sign-off console.
 > Target positioning: Applied AI Engineer, AI Governance & Enterprise Automation Architect, Full-Stack Security Engineer.
-> Ecosystem synergy: Governs pre-purchase vendor intake and Shadow-AI compliance, complementing `renewpilot` (post-purchase customer renewal tracking), `redlinepilot` (bilateral contract redlining), `dsarpilot` (GDPR Art. 15/17 subject requests), and `rfpforge` (outbound sales RFP responses) with 0% overlap.
+> Ecosystem synergy: Governs pre-purchase vendor intake and Shadow-AI compliance, complementing [renewpilot](https://github.com/alexandrmotologa/renewpilot) (post-purchase customer renewal tracking), [dsarpilot](https://github.com/alexandrmotologa/dsarpilot) (GDPR Art. 15/17 subject requests), [governmesh](https://github.com/alexandrmotologa/governmesh) (codebase AIBOM scanning), [auditforge](https://github.com/alexandrmotologa/auditforge) (tamper-evident audit ledger), and [expensepilot](https://github.com/alexandrmotologa/expensepilot) (employee expense compliance).
 
 ## 1. Executive Summary and Strategic Positioning
 
@@ -12,15 +12,13 @@ Every week, HR, Marketing, or Engineering teams ask to buy a new AI recruiting a
 2. **Shadow-AI and redundant SaaS spend:** Different departments buy overlapping AI note-takers or recruitment widgets without realizing the company already licenses an approved tool in that category with unused seats.
 3. **Serialized approval bottlenecks:** InfoSec, Legal (DPO), and Budget Owners email spreadsheets back and forth without a shared verdict ledger or standardized vendor remediation questionnaire.
 
-### 1.2 Ecosystem Audit Across `B:\workgit` (0% Overlap)
-An audit of the existing repositories in `B:\workgit` confirms zero functional duplication:
-- `renewpilot`: Tracks *already contracted* B2B customer renewal dates, SLA credit calculations, and VP discount gates.
-- `redlinepilot`: Applies tracked-change redlines and comment balloons inside bilateral Word (`.docx`) legal contract drafts.
-- `dsarpilot`: Executes end-user and employee GDPR Art. 15/17 Data Subject Access and Erasure requests with 30-day statutory SLAs.
-- `rfpforge`: Automates *outbound* sales engineering responses to prospect security questionnaires.
-- `governmesh`: Audits internal source-code repositories in Go to generate CycloneDX/SPDX AIBOMs and EU AI Act technical files.
-- `auditforge`: Provides an append-only Blake3 Merkle DAG cryptographic audit ledger.
-- `expensepilot`: Audits internal employee travel, per-diem, and corporate receipt claims.
+### 1.2 Ecosystem Positioning Across Related Repositories
+Each public companion repository covers a separate governance or operations workflow:
+- [renewpilot](https://github.com/alexandrmotologa/renewpilot): Tracks *already contracted* B2B customer renewal dates, SLA credit calculations, and VP discount gates.
+- [dsarpilot](https://github.com/alexandrmotologa/dsarpilot): Executes end-user and employee GDPR Art. 15/17 Data Subject Access and Erasure requests with 30-day statutory SLAs.
+- [governmesh](https://github.com/alexandrmotologa/governmesh): Scans source-code repositories in Go to generate CycloneDX/SPDX AIBOMs and EU AI Act / ISO 42001 compliance checks.
+- [auditforge](https://github.com/alexandrmotologa/auditforge): Provides an append-only tamper-evident audit log with Merkle DAG verification and an offline CLI verifier.
+- [expensepilot](https://github.com/alexandrmotologa/expensepilot): Audits internal employee travel, per-diem, and corporate receipt claims.
 - `vendorintake` (this project): Automates **pre-purchase SaaS and AI tool onboarding governance**. It ingests third-party vendor DPAs, Privacy Policies, or SOC 2 summaries (`PDF/DOCX/TXT/MD`), checks 8 mandatory security/GDPR gates with verified verbatim source quotes, detects overlap against the approved internal tool catalog, computes a deterministic Risk Index adjusted by data sensitivity tier, generates inbound vendor remediation questionnaires, and enforces parallel **InfoSec + Legal + Budget** approvals.
 
 ### 1.3 Portfolio and GitHub Positioning
@@ -63,8 +61,8 @@ An audit of the existing repositories in `B:\workgit` confirms zero functional d
              v                                                 v
 +-------------------------------+         +-----------------------------+
 |  Supabase Postgres + Outbox   |         |  Parallel Human Sign-Off    |
-|  - testeazycode org (isolated |         |  - InfoSec / Legal / Budget |
-|    vendorintake_* tables+RLS) |         |  - Vendor Redline Questions |
+|  - Isolated vendorintake_*    |         |  - InfoSec / Legal / Budget |
+|    tables + RLS               |         |  - Vendor Redline Questions |
 |  - Rate Limits & Audit Log    |         |  - Approved Vendor Passport |
 +-------------------------------+         +-----------------------------+
 ```
@@ -134,13 +132,12 @@ A vendor intake reaches `APPROVED` only when **InfoSec Lead**, **Legal Counsel (
 ### 5.2 Accessibility, UI Standards and Persistence
 - **Product UI:** Clean English-only SaaS interface (`EN`), `tabular-nums` for risk indices, currency savings, and SLAs, `white-space: nowrap; flex-shrink: 0` on all buttons, tabs, and status pills.
 - **Responsive & WCAG 2.1 AA:** Verified across `320px` to `1920px` with zero horizontal overflow, Escape/backdrop close on modals, and full keyboard focus indicators.
-- **Supabase Persistence:** Isolated `vendorintake_*` tables inside `testeazycode` (`testeazycode-apps` / `sudzuehzbxdtnhyhgrxn`) with RLS secret gate (`vendorintake_internal.verify_server_secret()`) and `localStorage` fallback.
-- **Portfolio Integration:** Registered via `mtlg-portfolio-sync` at inception (`In Development`) and updated upon completion (`LIVE` with real UI screenshots and demo GIF in `mtlg-site` and `mtlglabs-space`).
+- **Supabase Persistence:** Isolated `vendorintake_*` tables in Supabase Postgres with RLS secret gate (`vendorintake_internal.verify_server_secret()`) and `localStorage` fallback.
 
 ## 6. Directory Structure
 
 ```text
-B:\workgit\vendorintake\
+vendorintake/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # 3-Column Parallel Stage-Gate Kanban Console

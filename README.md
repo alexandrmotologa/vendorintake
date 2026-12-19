@@ -31,16 +31,15 @@
 
 ## Ecosystem positioning
 
-Within the `B:\workgit` workspace, `vendorintake` governs pre-purchase vendor security intake and Shadow-AI compliance with zero functional overlap against sibling repositories:
+Within the same compliance and operations portfolio, `vendorintake` governs pre-purchase vendor security intake and Shadow-AI checks, separate from these companion repositories:
 
-- `renewpilot` tracks already contracted B2B customer renewals, uptime SLA credits, and VP discount approvals.
-- `redlinepilot` edits bilateral `.docx` legal contracts with tracked changes and comment balloons.
-- `dsarpilot` handles end-user and employee GDPR Art. 15 and Art. 17 data subject access and erasure requests.
-- `rfpforge` drafts outbound B2B sales responses for prospect security questionnaires.
-- `governmesh` audits internal codebases to generate CycloneDX and SPDX AIBOM files.
-- `auditforge` provides an append-only Blake3 Merkle DAG audit ledger.
-- `expensepilot` audits internal employee travel, per-diem, and corporate receipt claims.
-- `vendorintake` inspects inbound third-party vendor DPAs, Privacy Policies, and SOC 2 summaries before purchase, verifies cited clauses verbatim against the source text, checks redundancy against the approved internal catalog, and collects parallel InfoSec, Legal, and Budget sign-offs.
+- [renewpilot](https://github.com/alexandrmotologa/renewpilot) tracks already contracted B2B customer renewals, contractual SLA credits, and VP discount approvals.
+- [dsarpilot](https://github.com/alexandrmotologa/dsarpilot) handles end-user and employee GDPR Art. 15 and Art. 17 data subject access and erasure requests.
+- [governmesh](https://github.com/alexandrmotologa/governmesh) scans codebases to generate CycloneDX and SPDX AI Bill of Materials (AIBOM) files with EU AI Act and ISO 42001 checks.
+- [auditforge](https://github.com/alexandrmotologa/auditforge) provides an append-only tamper-evident audit log with Merkle DAG verification and an offline CLI verifier.
+- [expensepilot](https://github.com/alexandrmotologa/expensepilot) audits internal employee travel, per-diem, and corporate receipt claims.
+
+`vendorintake` inspects inbound third-party vendor DPAs, Privacy Policies, and SOC 2 summaries before purchase, verifies cited clauses verbatim against the source text, checks redundancy against the approved internal catalog, and collects parallel InfoSec, Legal, and Budget sign-offs.
 
 ## Core capabilities
 
